@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>HSK1 ท่องศัพท์</title>
+<style>
+  @font-face {
+    font-family: 'system';
+  }
+  :root{
+    --paper:#F6F1E7;
+    --ink:#2B2620;
+    --seal:#B23A2E;
+    --seal-dark:#8C2C22;
+    --gold:#C79A3E;
+    --line:#D8CCB0;
+    --card:#FFFDF8;
+    --green:#4C7A5E;
+    --muted:#8A7F68;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    background-image:
+      radial-gradient(circle at 15% 8%, rgba(178,58,46,0.05), transparent 40%),
+      radial-gradient(circle at 85% 90%, rgba(199,154,62,0.07), transparent 45%);
+    color:var(--ink);
+    font-family:'Noto Sans Thai','Noto Sans','Segoe UI',sans-serif;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:24px 16px 60px;
+  }
+  .wrap{width:100%;max-width:480px;}
+
+  header{
+    text-align:center;
+    margin-bottom:22px;
+    position:relative;
+  }
+  .eyebrow{
+    font-size:12px;
+    letter-spacing:.22em;
+    color:var(--seal);
+    text-transform:uppercase;
+    font-weight:700;
+  }
+  h1{
+    font-family:'Noto Serif Thai','Georgia',serif;
+    font-size:30px;
+    margin:4px 0 2px;
+    font-weight:700;
+    letter-spacing:.01em;
+  }
+  .sub{font-size:13px;color:var(--muted);}
+
+  .progress-row{
+    display:flex;align-items:center;gap:10px;
+    margin:18px 0 4px;
+  }
+  .progress-track{
+    flex:1;height:6px;background:var(--line);border-radius:4px;overflow:hidden;
+  }
+  .progress-fill{
+    height:100%;background:linear-gradient(90deg,var(--gold),var(--seal));
+    width:0%;transition:width .35s ease;
+  }
+  .progress-num{
+    font-variant-numeric:tabular-nums;
+    font-size:13px;color:var(--muted);white-space:nowrap;
+  }
+
+  .stats{
+    display:flex;justify-content:space-between;
+    font-size:12px;color:var(--muted);margin-bottom:18px;
+  }
+  .stats b{color:var(--ink);}
+  .stat-ok{color:var(--green);font-weight:700;}
+  .stat-no{color:var(--seal);font-weight:700;}
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:38px 26px 30px;
+    text-align:center;
+    box-shadow:0 1px 0 rgba(0,0,0,0.03), 0 12px 30px -18px rgba(43,38,32,0.35);
+    position:relative;
+    min-height:230px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+  }
+  .card-index{
+    position:absolute;top:16px;left:18px;
+    font-size:12px;color:var(--muted);
+    font-variant-numeric:tabular-nums;
+    letter-spacing:.05em;
+  }
+  .card-mode{
+    position:absolute;top:16px;right:18px;
+    font-size:10.5px;color:var(--gold);
+    text-transform:uppercase;letter-spacing:.14em;font-weight:700;
+    border:1px solid var(--gold);
+    border-radius:20px;
+    padding:3px 10px;
+  }
+  .prompt-label{
+    font-size:12px;color:var(--muted);margin-bottom:10px;letter-spacing:.05em;
+  }
+  .prompt-text{
+    font-family:'Noto Serif Thai','Georgia',serif;
+    font-size:34px;
+    font-weight:700;
+    line-height:1.25;
+    word-break:break-word;
+  }
+  .prompt-text.pinyin{color:var(--seal-dark);}
+  .prompt-text.thai{color:var(--ink); font-size:28px;}
+  .prompt-tr{
+    font-size:15px;
+    color:var(--muted);
+    margin-top:6px;
+    letter-spacing:.02em;
+  }
+
+  form{margin-top:22px;width:100%;}
+  input[type=text]{
+    width:100%;
+    font-size:18px;
+    padding:13px 16px;
+    border-radius:12px;
+    border:1.5px solid var(--line);
+    background:#fff;
+    text-align:center;
+    color:var(--ink);
+    font-family:inherit;
+  }
+  input[type=text]:focus{
+    outline:none;
+    border-color:var(--seal);
+    box-shadow:0 0 0 3px rgba(178,58,46,0.12);
+  }
+  .actions{
+    display:flex;gap:10px;margin-top:14px;
+  }
+
+  .choice-grid{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    margin-top:22px;
+    width:100%;
+  }
+  .choice-btn{
+    width:100%;
+    text-align:left;
+    background:#fff;
+    border:1.5px solid var(--line);
+    border-radius:12px;
+    padding:13px 16px;
+    font-size:16px;
+    font-weight:600;
+    color:var(--ink);
+    font-family:inherit;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    cursor:pointer;
+  }
+  .choice-btn .choice-tag{
+    font-size:12px;
+    font-weight:700;
+    color:var(--muted);
+    border:1px solid var(--line);
+    border-radius:6px;
+    width:22px;height:22px;
+    display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;
+  }
+  .choice-btn:active{transform:scale(0.98);}
+  .choice-btn.correct{
+    border-color:var(--green);
+    background:rgba(76,122,94,0.10);
+  }
+  .choice-btn.correct .choice-tag{border-color:var(--green);color:var(--green);}
+  .choice-btn.wrong{
+    border-color:var(--seal);
+    background:rgba(178,58,46,0.07);
+  }
+  .choice-btn.wrong .choice-tag{border-color:var(--seal);color:var(--seal);}
+  .choice-btn.dim{opacity:0.5;}
+  .choice-btn:disabled{cursor:default;}
+  button{
+    font-family:inherit;
+    font-size:15px;
+    font-weight:700;
+    border:none;
+    border-radius:12px;
+    padding:13px 18px;
+    cursor:pointer;
+    transition:transform .1s ease, opacity .15s ease;
+  }
+  button:active{transform:scale(0.97);}
+  .btn-submit{
+    flex:1;
+    background:var(--seal);
+    color:#fff;
+  }
+  .btn-idk{
+    background:transparent;
+    color:var(--muted);
+    border:1.5px solid var(--line);
+    padding:13px 16px;
+  }
+  .btn-next{
+    flex:1;
+    background:var(--ink);
+    color:#fff;
+  }
+
+  .feedback{
+    margin-top:16px;
+    border-radius:12px;
+    padding:14px 16px;
+    text-align:left;
+    font-size:14px;
+    line-height:1.55;
+    animation:pop .25s ease;
+  }
+  @keyframes pop{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+  .feedback.correct{
+    background:rgba(76,122,94,0.10);
+    border:1px solid rgba(76,122,94,0.35);
+  }
+  .feedback.wrong{
+    background:rgba(178,58,46,0.07);
+    border:1px solid rgba(178,58,46,0.28);
+  }
+  .feedback-title{
+    font-weight:700;
+    margin-bottom:6px;
+  }
+  .feedback.correct .feedback-title{color:var(--green);}
+  .feedback.wrong .feedback-title{color:var(--seal-dark);}
+  .feedback-answer{
+    font-family:'Noto Serif Thai','Georgia',serif;
+    font-size:17px;font-weight:700;
+  }
+  .feedback-tr{
+    font-size:13px;color:var(--muted);margin-top:2px;
+  }
+  .feedback-your{
+    color:var(--muted);font-size:13px;margin-top:4px;
+  }
+
+  .done-wrap{
+    text-align:center;padding:20px 4px;
+  }
+  .done-seal{
+    width:72px;height:72px;border-radius:50%;
+    background:var(--seal);
+    color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-size:30px;margin:0 auto 16px;
+    box-shadow:0 8px 20px -8px rgba(178,58,46,0.6);
+  }
+  .done-title{font-family:'Noto Serif Thai',serif;font-size:24px;font-weight:700;margin-bottom:6px;}
+  .done-sub{color:var(--muted);font-size:14px;margin-bottom:22px;}
+  .done-stats{
+    display:flex;justify-content:center;gap:28px;margin-bottom:26px;
+  }
+  .done-stat b{display:block;font-size:26px;}
+  .done-stat span{font-size:12px;color:var(--muted);}
+
+  .review-list{
+    text-align:left;
+    max-height:200px;
+    overflow-y:auto;
+    border-top:1px solid var(--line);
+    margin-top:8px;
+    padding-top:12px;
+  }
+  .review-item{
+    display:flex;justify-content:space-between;
+    font-size:13px;
+    padding:6px 2px;
+    border-bottom:1px dashed var(--line);
+  }
+  .review-item .rp{color:var(--seal-dark);font-weight:700;}
+  .review-item .rt{color:var(--muted);}
+
+  .footer-actions{
+    display:flex;gap:10px;margin-top:20px;
+  }
+
+  .setup{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:28px 24px;
+    box-shadow:0 1px 0 rgba(0,0,0,0.03), 0 12px 30px -18px rgba(43,38,32,0.35);
+  }
+  .setup h2{
+    font-family:'Noto Serif Thai',serif;
+    font-size:19px;margin:0 0 4px;
+  }
+  .setup p{font-size:13px;color:var(--muted);margin:0 0 18px;}
+  .opt-group{margin-bottom:18px;}
+  .opt-label{font-size:12px;font-weight:700;color:var(--ink);margin-bottom:8px;letter-spacing:.03em;}
+  .opt-row{display:flex;gap:8px;flex-wrap:wrap;}
+  .opt-btn{
+    flex:1;
+    min-width:100px;
+    background:#fff;
+    border:1.5px solid var(--line);
+    border-radius:10px;
+    padding:11px 10px;
+    font-size:13px;
+    font-weight:600;
+    color:var(--muted);
+    text-align:center;
+    cursor:pointer;
+  }
+  .opt-btn.active{
+    border-color:var(--seal);
+    color:var(--seal-dark);
+    background:rgba(178,58,46,0.06);
+  }
+  .range-row{display:flex;align-items:center;gap:10px;}
+  input[type=number]{
+    width:70px;padding:10px;border-radius:10px;border:1.5px solid var(--line);
+    text-align:center;font-size:15px;font-family:inherit;
+  }
+  .start-btn{
+    width:100%;background:var(--seal);color:#fff;padding:15px;font-size:16px;border-radius:12px;margin-top:6px;
+  }
+
+  .skip-link{
+    text-align:center;margin-top:16px;font-size:12px;color:var(--muted);cursor:pointer;text-decoration:underline;
+  }
+
+  /* ===== NEW: set picker grid ===== */
+  .set-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:8px;
+  }
+  .set-btn{
+    position:relative;
+    aspect-ratio:1;
+    background:#fff;
+    border:1.5px solid var(--line);
+    border-radius:10px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    font-size:13px;
+    font-weight:700;
+    color:var(--ink);
+    cursor:pointer;
+    font-family:inherit;
+  }
+  .set-btn .set-range{
+    font-size:9.5px;
+    font-weight:600;
+    color:var(--muted);
+    margin-top:1px;
+  }
+  .set-btn.active{
+    border-color:var(--seal);
+    background:rgba(178,58,46,0.08);
+    color:var(--seal-dark);
+  }
+  .set-btn.done{
+    border-color:var(--green);
+  }
+  .set-btn.done::after{
+    content:'✓';
+    position:absolute;
+    top:3px;right:5px;
+    font-size:10px;
+    color:var(--green);
+    font-weight:900;
+  }
+  .set-btn.current::before{
+    content:'●';
+    position:absolute;
+    top:3px;left:6px;
+    font-size:8px;
+    color:var(--gold);
+  }
+  .set-legend{
+    display:flex;gap:14px;flex-wrap:wrap;
+    font-size:11px;color:var(--muted);margin-top:12px;margin-bottom:2px;
+  }
+  .set-legend span{display:inline-flex;align-items:center;gap:4px;}
+  .dot{width:8px;height:8px;border-radius:50%;display:inline-block;}
+  .dot.green{background:var(--green);}
+  .dot.gold{background:var(--gold);}
+
+  .multi-hint{
+    font-size:12px;color:var(--muted);margin-top:10px;line-height:1.5;
+    background:rgba(199,154,62,0.10);
+    border:1px dashed var(--gold);
+    border-radius:10px;
+    padding:10px 12px;
+  }
+
+  .batch-progress{
+    display:flex;
+    gap:6px;
+    justify-content:center;
+    margin:14px 0 4px;
+    flex-wrap:wrap;
+  }
+  .batch-dot{
+    font-size:11px;
+    font-weight:700;
+    padding:4px 9px;
+    border-radius:20px;
+    border:1.5px solid var(--line);
+    color:var(--muted);
+  }
+  .batch-dot.active{
+    border-color:var(--seal);
+    color:var(--seal-dark);
+    background:rgba(178,58,46,0.08);
+  }
+  .batch-dot.finished{
+    border-color:var(--green);
+    color:var(--green);
+    background:rgba(76,122,94,0.08);
+  }
+
+  /* ===== NEW: order/sequence drag mode ===== */
+  .seq-instructions{
+    font-size:13px;color:var(--muted);margin-bottom:16px;line-height:1.5;
+  }
+  .seq-pool{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    justify-content:center;
+    margin-bottom:20px;
+    min-height:44px;
+  }
+  .seq-chip{
+    background:#fff;
+    border:1.5px solid var(--line);
+    border-radius:10px;
+    padding:10px 14px;
+    font-size:15px;
+    font-weight:700;
+    color:var(--ink);
+    cursor:pointer;
+    font-family:'Noto Serif Thai','Georgia',serif;
+    user-select:none;
+  }
+  .seq-chip:active{transform:scale(0.96);}
+  .seq-chip .seq-tr{
+    display:block;
+    font-family:'Noto Sans Thai',sans-serif;
+    font-size:10.5px;
+    font-weight:600;
+    color:var(--muted);
+    margin-top:2px;
+  }
+  .seq-slots{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    width:100%;
+  }
+  .seq-slot{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    border:1.5px dashed var(--line);
+    border-radius:10px;
+    padding:10px 14px;
+    min-height:48px;
+    background:rgba(216,204,176,0.15);
+  }
+  .seq-slot.filled{
+    border-style:solid;
+    background:#fff;
+    cursor:pointer;
+  }
+  .seq-slot.correct{
+    border-color:var(--green);
+    background:rgba(76,122,94,0.10);
+  }
+  .seq-slot.wrong{
+    border-color:var(--seal);
+    background:rgba(178,58,46,0.08);
+  }
+  .seq-slot-num{
+    font-size:12px;font-weight:700;color:var(--muted);
+    width:18px;flex-shrink:0;
+  }
+  .seq-slot-content{
+    flex:1;
+    text-align:left;
+    font-family:'Noto Serif Thai','Georgia',serif;
+    font-size:16px;font-weight:700;
+  }
+  .seq-slot-content .seq-tr{
+    font-family:'Noto Sans Thai',sans-serif;
+    font-size:11px;font-weight:600;color:var(--muted);
+    display:block;margin-top:1px;
+  }
+  .seq-check-icon{font-size:16px;flex-shrink:0;}
+  .seq-check-icon.correct{color:var(--green);}
+  .seq-check-icon.wrong{color:var(--seal);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">HSK 1 · 149 คำ</div>
+    <h1>ท่องศัพท์จีน</h1>
+    <div class="sub">เรียงตามลำดับเดิม ไม่มีอักษรจีน ใช้พินอิน คำอ่านไทย และคำแปล</div>
+  </header>
+
+  <div id="app"></div>
+</div>
+
+<script>
+const VOCAB = [
+{n:1,py:"bā",th:"แปด",tr:"ปา"},
+{n:2,py:"bàba",th:"พ่อ",tr:"ป้าป้า"},
+{n:3,py:"bēizi",th:"แก้ว",tr:"เปยจื่อ"},
+{n:4,py:"Běijīng",th:"ปักกิ่ง",tr:"เป่ยจิง"},
+{n:5,py:"běn",th:"เล่ม",tr:"เปิ่น"},
+{n:6,py:"bú kèqi",th:"ไม่ต้องเกรงใจ",tr:"ปู๋ เค่อชี่"},
+{n:7,py:"bù",th:"ไม่",tr:"ปู้"},
+{n:8,py:"cài",th:"ผัก",tr:"ไช่"},
+{n:9,py:"chá",th:"ชา",tr:"ฉา"},
+{n:10,py:"chī",th:"กิน",tr:"ชือ"},
+{n:11,py:"chūzūchē",th:"รถแท็กซี่",tr:"ชูจูเชอ"},
+{n:12,py:"dǎ diànhuà",th:"คุยโทรศัพท์",tr:"ต่า เตี้ยนฮว่า"},
+{n:13,py:"dà",th:"ใหญ่",tr:"ต้า"},
+{n:14,py:"de",th:"ของ",tr:"เตอะ"},
+{n:15,py:"diǎn",th:"โมง, จุด",tr:"เตี่ยน"},
+{n:16,py:"diànnǎo",th:"คอมพิวเตอร์",tr:"เตี้ยนหน่าว"},
+{n:17,py:"diànshì",th:"ทีวี",tr:"เตี้ยนซื่อ"},
+{n:18,py:"diànyǐng",th:"ภาพยนตร์",tr:"เตี้ยนอิ่ง"},
+{n:19,py:"dōngxi",th:"สิ่งของ",tr:"ตงซี"},
+{n:20,py:"dōu",th:"ทั้งหมด",tr:"โตว"},
+{n:21,py:"dú",th:"อ่าน",tr:"ตู๋"},
+{n:22,py:"duìbuqǐ",th:"ขอโทษ",tr:"ตุ้ยปู้ฉี่"},
+{n:23,py:"duō",th:"มาก",tr:"ตัว"},
+{n:24,py:"duōshǎo",th:"เท่าไหร่",tr:"ตัวเส่า"},
+{n:25,py:"érzi",th:"ลูกชาย",tr:"เอ๋อจื่อ"},
+{n:26,py:"èr",th:"สอง (2)",tr:"เอ้อร์"},
+{n:27,py:"fànguǎn",th:"ร้านอาหาร",tr:"ฟ่านกว่าน"},
+{n:28,py:"fēijī",th:"เครื่องบิน",tr:"เฟยจี"},
+{n:29,py:"fēnzhōng",th:"นาที",tr:"เฟินจง"},
+{n:30,py:"gāoxìng",th:"ดีใจ",tr:"เกาซิ่ง"},
+{n:31,py:"gè",th:"อัน, ลูก, คน",tr:"เก้อ"},
+{n:32,py:"gōngzuò",th:"ทำงาน",tr:"กงจั้ว"},
+{n:33,py:"gǒu",th:"หมา",tr:"โก่ว"},
+{n:34,py:"Hànyǔ",th:"ภาษาจีน",tr:"ฮั่นอวี่"},
+{n:35,py:"hǎo",th:"ดี",tr:"ห่าว"},
+{n:36,py:"hē",th:"ดื่ม",tr:"เฮอ"},
+{n:37,py:"hé",th:"และ, กับ",tr:"เหอ"},
+{n:38,py:"hěn",th:"มาก",tr:"เหิ่น"},
+{n:39,py:"hòumian",th:"ด้านหลัง",tr:"โฮ่วเมี่ยน"},
+{n:40,py:"huí",th:"กลับ",tr:"หุย"},
+{n:41,py:"huì",th:"ได้, สามารถ",tr:"หุ้ย"},
+{n:42,py:"huǒchēzhàn",th:"สถานีรถไฟ",tr:"หัวเชอจ้าน"},
+{n:43,py:"jǐ",th:"กี่",tr:"จี่"},
+{n:44,py:"jiā",th:"บ้าน",tr:"เจีย"},
+{n:45,py:"jiào",th:"เรียก",tr:"เจี้ยว"},
+{n:46,py:"jīntiān",th:"วันนี้",tr:"จินเทียน"},
+{n:47,py:"jiǔ",th:"เก้า (9)",tr:"จิ่ว"},
+{n:48,py:"kāi",th:"เปิด, ขับรถ",tr:"ไค"},
+{n:49,py:"kàn",th:"มอง, ดู",tr:"คั่น"},
+{n:50,py:"kànjiàn",th:"มองเห็น",tr:"คั่นเจี้ยน"},
+{n:51,py:"kuài",th:"เหรียญ, ก้อน",tr:"ไคว่"},
+{n:52,py:"lái",th:"มา",tr:"หลาย"},
+{n:53,py:"lǎoshī",th:"คุณครู",tr:"เหล่าซือ"},
+{n:54,py:"le",th:"แล้ว",tr:"เลอะ"},
+{n:55,py:"lěng",th:"หนาว",tr:"เหลิ่ง"},
+{n:56,py:"lǐ",th:"ใน",tr:"หลี่"},
+{n:57,py:"líng",th:"ศูนย์ (0)",tr:"หลิง"},
+{n:58,py:"liù",th:"หก (6)",tr:"ลิ่ว"},
+{n:59,py:"māma",th:"แม่",tr:"มามา"},
+{n:60,py:"ma",th:"ไหม",tr:"มะ"},
+{n:61,py:"mǎi",th:"ซื้อ",tr:"หม่าย"},
+{n:62,py:"māo",th:"แมว",tr:"เมา"},
+{n:63,py:"méi",th:"ไม่",tr:"เหมย"},
+{n:64,py:"méiguānxi",th:"ไม่เป็นไร",tr:"เหมยกวานซี"},
+{n:65,py:"mǐfàn",th:"ข้าวสวย",tr:"หมี่ฟ่าน"},
+{n:66,py:"míngtiān",th:"พรุ่งนี้",tr:"หมิงเทียน"},
+{n:67,py:"míngzi",th:"ชื่อ",tr:"หมิงจื่อ"},
+{n:68,py:"nǎ",th:"ไหน",tr:"หน่า"},
+{n:69,py:"nǎr",th:"ที่ไหน",tr:"หน่าร์"},
+{n:70,py:"nà",th:"นั่น",tr:"น่า"},
+{n:71,py:"nàr",th:"ที่นั่น",tr:"น่าร์"},
+{n:72,py:"ne",th:"ละ, นะ",tr:"เนอะ"},
+{n:73,py:"néng",th:"สามารถ",tr:"เหนิง"},
+{n:74,py:"nǐ",th:"เธอ, คุณ",tr:"หนี่"},
+{n:75,py:"nián",th:"ขวบ, ปี",tr:"เหนียน"},
+{n:76,py:"nǚér",th:"ลูกสาว",tr:"หนวี่เอ๋อร์"},
+{n:77,py:"péngyǒu",th:"เพื่อน",tr:"เผิงโหย่ว"},
+{n:78,py:"piàoliang",th:"สวย",tr:"เพี้ยวเลี่ยง"},
+{n:79,py:"píngguǒ",th:"แอปเปิ้ล",tr:"ผิงกั่ว"},
+{n:80,py:"qī",th:"เจ็ด (7)",tr:"ชี"},
+{n:81,py:"qián",th:"เงิน",tr:"เฉียน"},
+{n:82,py:"qiánmian",th:"ด้านหน้า",tr:"เฉียนเมี่ยน"},
+{n:83,py:"qǐng",th:"เชิญ",tr:"ฉิ่ง"},
+{n:84,py:"qù",th:"ไป",tr:"ชวี่"},
+{n:85,py:"rè",th:"ร้อน",tr:"เยอะ"},
+{n:86,py:"rén",th:"คน",tr:"เหยิน"},
+{n:87,py:"rènshi",th:"รู้จัก",tr:"เยิ่นซึ่อ"},
+{n:88,py:"rì",th:"วัน",tr:"ยื่อ"},
+{n:89,py:"sān",th:"สาม (3)",tr:"ซาน"},
+{n:90,py:"shāngdiàn",th:"ร้านค้า",tr:"ซางเตี้ยน"},
+{n:91,py:"shàng",th:"บน, ขึ้น",tr:"ซั่ง"},
+{n:92,py:"shàngwǔ",th:"ตอนเช้า",tr:"ซั่งอู่"},
+{n:93,py:"shǎo",th:"น้อย",tr:"เส่า"},
+{n:94,py:"shéi",th:"ใคร",tr:"เสย"},
+{n:95,py:"shénme",th:"อะไร",tr:"เสินเมอะ"},
+{n:96,py:"shí",th:"สิบ (10)",tr:"สือ"},
+{n:97,py:"shì",th:"ใช่",tr:"ซื่อ"},
+{n:98,py:"shū",th:"หนังสือ",tr:"ซู"},
+{n:99,py:"shuǐ",th:"น้ำ",tr:"สุ่ย"},
+{n:100,py:"shuǐguǒ",th:"ผลไม้",tr:"สุ่ยกั่ว"},
+{n:101,py:"shuìjiào",th:"นอนหลับ",tr:"ซุ่ยเจี้ยว"},
+{n:102,py:"shuōhuà",th:"พูดคุย",tr:"ซัวฮว่า"},
+{n:103,py:"sì",th:"สี่ (4)",tr:"ซื่อ"},
+{n:104,py:"suì",th:"ขวบ, ปี",tr:"ซุ่ย"},
+{n:105,py:"tā",th:"เขา (ผู้ชาย)",tr:"ทา"},
+{n:106,py:"tā",th:"เขา (ผู้หญิง)",tr:"ทา"},
+{n:107,py:"tài",th:"เกินไป",tr:"ไท่"},
+{n:108,py:"tiānqì",th:"อากาศ",tr:"เทียนชี่"},
+{n:109,py:"tīng",th:"ฟัง",tr:"ทิง"},
+{n:110,py:"tóngxué",th:"เพื่อนนักเรียน",tr:"ถงเสวีย"},
+{n:111,py:"wèi",th:"ฮัลโหล",tr:"เว่ย"},
+{n:112,py:"wǒ",th:"ฉัน",tr:"หว่อ"},
+{n:113,py:"wǒmen",th:"พวกเรา",tr:"หว่อเมิน"},
+{n:114,py:"wǔ",th:"ห้า (5)",tr:"อู่"},
+{n:115,py:"xǐhuan",th:"ชอบ",tr:"สี่ฮวน"},
+{n:116,py:"xià",th:"ล่าง, ลง",tr:"เซี่ย"},
+{n:117,py:"xiàwǔ",th:"ตอนบ่าย",tr:"เซี่ยอู่"},
+{n:118,py:"xiānsheng",th:"คุณผู้ชาย",tr:"เซียนเซิง"},
+{n:119,py:"xiànzài",th:"ตอนนี้",tr:"เซี่ยนจ้าย"},
+{n:120,py:"xiǎo",th:"เล็ก",tr:"เสี่ยว"},
+{n:121,py:"xiǎojiě",th:"นางสาว",tr:"เสี่ยวเจี่ย"},
+{n:122,py:"xiē",th:"บ้าง",tr:"เซีย"},
+{n:123,py:"xiě",th:"เขียน",tr:"เสี่ย"},
+{n:124,py:"xièxie",th:"ขอบคุณ",tr:"เซี่ยเซี่ย"},
+{n:125,py:"xīngqī",th:"สัปดาห์",tr:"ซิงชี"},
+{n:126,py:"xuésheng",th:"นักเรียน",tr:"เสวียเซิง"},
+{n:127,py:"xuéxí",th:"เรียน",tr:"เสวียสี๋"},
+{n:128,py:"xuéxiào",th:"โรงเรียน",tr:"เสวียเสี้ยว"},
+{n:129,py:"yī",th:"หนึ่ง (1)",tr:"อี"},
+{n:130,py:"yīfu",th:"เสื้อผ้า",tr:"อีฝู"},
+{n:131,py:"yīshēng",th:"หมอ",tr:"อีเซิง"},
+{n:132,py:"yīyuàn",th:"โรงพยาบาล",tr:"อีเยวี่ยน"},
+{n:133,py:"yǐzi",th:"เก้าอี้",tr:"อี่จื่อ"},
+{n:134,py:"yǒu",th:"มี",tr:"โหย่ว"},
+{n:135,py:"yuè",th:"เดือน",tr:"เยวี่ย"},
+{n:136,py:"zài",th:"อยู่",tr:"จ้าย"},
+{n:137,py:"zàijiàn",th:"ลาก่อน",tr:"จ้ายเจี้ยน"},
+{n:138,py:"zěnme",th:"อย่างไร",tr:"เจิ่นเมอะ"},
+{n:139,py:"zěnmeyàng",th:"เป็นอย่างไร",tr:"เจิ่นเมอะย่าง"},
+{n:140,py:"zhè",th:"นี่",tr:"เจ้อ"},
+{n:141,py:"zhèr",th:"ที่นี่",tr:"เจ้อร์"},
+{n:142,py:"Zhōngguó",th:"ประเทศจีน",tr:"จงกั๋ว"},
+{n:143,py:"zhōngwǔ",th:"ตอนกลางวัน",tr:"จงอู่"},
+{n:144,py:"zhù",th:"อาศัยอยู่",tr:"จู้"},
+{n:145,py:"zhuōzi",th:"โต๊ะ",tr:"จัวจื่อ"},
+{n:146,py:"zì",th:"ตัวอักษร",tr:"จื้อ"},
+{n:147,py:"zuótiān",th:"เมื่อวานนี้",tr:"จั๋วเทียน"},
+{n:148,py:"zuò",th:"นั่ง",tr:"จั้ว"},
+{n:149,py:"zuò",th:"ทำ",tr:"จั้ว"}
+];
+
+</script>
+<script>
+const STORAGE_KEY = 'hsk1_progress_v2';
+const SET_SIZE = 6;
+const TOTAL_SETS = Math.ceil(VOCAB.length / SET_SIZE);
+
+function setRange(setIdx){
+  // setIdx is 0-based
+  const start = setIdx * SET_SIZE;
+  const end = Math.min(start + SET_SIZE - 1, VOCAB.length - 1);
+  return {start, end};
+}
+
+function wordSetIndex(n){ // n is 1-based word number
+  return Math.floor((n-1) / SET_SIZE);
+}
+
+let state = {
+  screen: 'setup', // setup | quiz | seq | done
+  mode: 'py2th',    // py2th | th2py | mixed | seq (sequence-order drill)
+  selectedSets: [],  // array of 0-based set indices chosen to study this session, in order
+  batchPos: 0,        // which set within selectedSets we're currently on
+  startIndex: 0,    // 0-based index into VOCAB for current set
+  endIndex: VOCAB.length - 1,
+  cursor: 0,        // current position in VOCAB (0-based)
+  correctCount: 0,
+  wrongCount: 0,
+  wrongList: [],    // list of {n,py,th,tr}
+  currentAnswered: false,
+  lastCorrect: null,
+  lastUserAnswer: '',
+  choices: [],       // array of 4 strings for current question
+  selectedChoice: null,
+  // sequence mode state
+  seqPool: [],        // shuffled chips remaining {n,py,th,tr}
+  seqSlots: [],        // array of length SET_SIZE, each null or {n,py,th,tr}
+  seqChecked: false,
+  seqCorrectFlags: []  // per-slot true/false after check
+};
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function buildChoices(){
+  const w = currentWord();
+  const dir = currentDirection();
+  const isPy2Th = dir === 'py2th';
+  const correctAns = isPy2Th ? w.th : w.py;
+  const field = isPy2Th ? 'th' : 'py';
+
+  // distractor pool: prefer words from the SAME set first (harder / more useful for sequential memory),
+  // fall back to the whole vocab if the set is too small.
+  const {start, end} = currentSetBounds();
+  let sameSetPool = VOCAB.slice(start, end+1).filter((v,i) => (start+i) !== state.cursor).map(v => v[field]);
+  let pool = VOCAB.filter((v,i) => i !== state.cursor).map(v => v[field]);
+
+  let uniqueSame = [...new Set(sameSetPool)].filter(v => v !== correctAns);
+  let uniquePool = [...new Set(pool)].filter(v => v !== correctAns);
+
+  let distractors = shuffle(uniqueSame).slice(0,3);
+  if(distractors.length < 3){
+    const extra = shuffle(uniquePool.filter(v => !distractors.includes(v))).slice(0, 3 - distractors.length);
+    distractors = distractors.concat(extra);
+  }
+  state.choices = shuffle([correctAns, ...distractors]);
+  state.selectedChoice = null;
+}
+
+function currentSetBounds(){
+  const setIdx = wordSetIndex(currentWord().n);
+  return setRange(setIdx);
+}
+
+function loadProgress(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  return null;
+}
+
+function saveProgress(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const data = raw ? JSON.parse(raw) : {completedSets:[], lastSet:0};
+    data.lastSet = wordSetIndex(currentWord().n);
+    data.lastMode = state.mode;
+    data.inProgress = {
+      cursor: state.cursor,
+      mode: state.mode,
+      startIndex: state.startIndex,
+      endIndex: state.endIndex,
+      selectedSets: state.selectedSets,
+      batchPos: state.batchPos
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }catch(e){}
+}
+
+function markSetCompleted(setIdx){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const data = raw ? JSON.parse(raw) : {completedSets:[], lastSet:0};
+    if(!data.completedSets) data.completedSets = [];
+    if(!data.completedSets.includes(setIdx)) data.completedSets.push(setIdx);
+    data.inProgress = null;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }catch(e){}
+}
+
+function clearInProgress(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const data = raw ? JSON.parse(raw) : {completedSets:[], lastSet:0};
+    data.inProgress = null;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }catch(e){}
+}
+
+function getCompletedSets(){
+  const saved = loadProgress();
+  return (saved && saved.completedSets) ? saved.completedSets : [];
+}
+
+function currentWord(){
+  return VOCAB[state.cursor];
+}
+
+function currentDirection(){
+  if(state.mode === 'mixed'){
+    return (state.cursor % 2 === 0) ? 'py2th' : 'th2py';
+  }
+  return state.mode;
+}
+
+function render(){
+  const app = document.getElementById('app');
+  if(state.screen === 'setup') app.innerHTML = renderSetup();
+  else if(state.screen === 'quiz') app.innerHTML = renderQuiz();
+  else if(state.screen === 'seq') app.innerHTML = renderSeq();
+  else if(state.screen === 'done') app.innerHTML = renderDone();
+  attachHandlers();
+}
+
+/* ============ SETUP SCREEN ============ */
+
+function renderSetup(){
+  const saved = loadProgress();
+  const completed = getCompletedSets();
+  const resumeBlock = (saved && saved.inProgress) ? `
+    <div class="skip-link" id="resumeLink">▸ ทำต่อจากที่ค้างไว้ (คำที่ ${saved.inProgress.cursor+1})</div>
+  ` : '';
+
+  let setButtons = '';
+  for(let i=0;i<TOTAL_SETS;i++){
+    const {start,end} = setRange(i);
+    const isDone = completed.includes(i);
+    const isSelected = state.selectedSets.includes(i);
+    let cls = 'set-btn';
+    if(isDone) cls += ' done';
+    if(isSelected) cls += ' active';
+    setButtons += `<button type="button" class="${cls}" data-set="${i}">
+      ชุด ${i+1}
+      <span class="set-range">${start+1}-${end+1}</span>
+    </button>`;
+  }
+
+  const multiHint = state.selectedSets.length > 1 ? `
+    <div class="multi-hint">
+      เลือกไว้ ${state.selectedSets.length} ชุด (${state.selectedSets.map(i=>i+1).join(', ')}) — จะท่องต่อกันเป็นชุดๆ ในรอบเดียว จบชุดหนึ่งแล้วไปชุดถัดไปให้อัตโนมัติ
+    </div>` : '';
+
+  return `
+  <div class="setup">
+    <h2>ตั้งค่าก่อนเริ่ม</h2>
+    <p>เลือกชุดคำศัพท์ (แตะได้หลายชุด) แล้วเลือกรูปแบบฝึก</p>
+
+    <div class="opt-group">
+      <div class="opt-label">เลือกชุดคำศัพท์ (ชุดละ ${SET_SIZE} คำ)</div>
+      <div class="set-grid">${setButtons}</div>
+      <div class="set-legend">
+        <span><span class="dot green"></span> ท่องจบแล้ว</span>
+        <span><span class="dot gold"></span> ท่องล่าสุด</span>
+      </div>
+      ${multiHint}
+    </div>
+
+    <div class="opt-group">
+      <div class="opt-label">รูปแบบการฝึก</div>
+      <div class="opt-row">
+        <div class="opt-btn ${state.mode==='py2th'?'active':''}" data-mode="py2th">ดูพินอิน<br>ทายคำแปลไทย</div>
+        <div class="opt-btn ${state.mode==='th2py'?'active':''}" data-mode="th2py">ดูคำแปลไทย<br>ทายพินอิน</div>
+      </div>
+      <div class="opt-row" style="margin-top:8px;">
+        <div class="opt-btn ${state.mode==='mixed'?'active':''}" data-mode="mixed">สลับทั้งสองแบบ</div>
+        <div class="opt-btn ${state.mode==='seq'?'active':''}" data-mode="seq">ฝึกจำลำดับ<br>(เรียงคำในชุด)</div>
+      </div>
+    </div>
+
+    <button class="start-btn" id="startBtn" ${state.selectedSets.length===0?'disabled style="opacity:.5;"':''}>เริ่มท่องศัพท์</button>
+    ${resumeBlock}
+  </div>
+  `;
+}
+
+function startSession(){
+  // sort selected sets ascending for a predictable batch order
+  state.selectedSets = [...state.selectedSets].sort((a,b)=>a-b);
+  state.batchPos = 0;
+  beginSet(state.selectedSets[0]);
+}
+
+function beginSet(setIdx){
+  const {start, end} = setRange(setIdx);
+  state.startIndex = start;
+  state.endIndex = end;
+  state.cursor = start;
+  state.correctCount = 0;
+  state.wrongCount = 0;
+  state.wrongList = [];
+  state.currentAnswered = false;
+
+  if(state.mode === 'seq'){
+    setupSeqRound();
+    state.screen = 'seq';
+  } else {
+    buildChoices();
+    state.screen = 'quiz';
+  }
+  render();
+}
+
+/* ============ QUIZ SCREEN (py2th / th2py / mixed) ============ */
+
+function renderQuiz(){
+  const w = currentWord();
+  const dir = currentDirection();
+  const isPy2Th = dir === 'py2th';
+  const promptLabel = isPy2Th ? 'คำอ่านนี้ (พินอิน)' : 'คำแปลนี้ (ไทย)';
+  const promptText = isPy2Th ? w.py : w.th;
+  const promptClass = isPy2Th ? 'pinyin' : 'thai';
+  const askLabel = isPy2Th ? 'แปลว่าอะไร? เลือกคำตอบ' : 'อ่านว่าอะไร? เลือกคำตอบ';
+
+  const total = state.endIndex - state.startIndex + 1;
+  const doneCount = state.cursor - state.startIndex;
+  const pct = Math.round((doneCount/total)*100);
+
+  const correctAns = isPy2Th ? w.th : w.py;
+  const tags = ['ก','ข','ค','ง'];
+
+  let feedbackHtml = '';
+  if(state.currentAnswered){
+    const trLine = isPy2Th ? '' : `<div class="feedback-tr">อ่านว่า: ${escapeHtml(w.tr)}</div>`;
+    if(state.lastCorrect){
+      feedbackHtml = `
+        <div class="feedback correct">
+          <div class="feedback-title">✓ ถูกต้อง!</div>
+          <div class="feedback-answer">${escapeHtml(correctAns)}</div>
+          ${trLine}
+        </div>`;
+    } else {
+      feedbackHtml = `
+        <div class="feedback wrong">
+          <div class="feedback-title">✗ ยังไม่ถูก — เฉลย:</div>
+          <div class="feedback-answer">${escapeHtml(correctAns)}</div>
+          ${trLine}
+        </div>`;
+    }
+  }
+
+  const choicesHtml = `
+    <div class="choice-grid">
+      ${state.choices.map((choice, idx) => {
+        let cls = 'choice-btn';
+        if(state.currentAnswered){
+          if(choice === correctAns) cls += ' correct';
+          else if(choice === state.selectedChoice) cls += ' wrong';
+          else cls += ' dim';
+        }
+        return `<button type="button" class="${cls}" data-choice="${idx}" ${state.currentAnswered?'disabled':''}>
+          <span class="choice-tag">${tags[idx]}</span>
+          <span>${escapeHtml(choice)}</span>
+        </button>`;
+      }).join('')}
+    </div>
+    <div class="prompt-label" style="margin-top:14px;margin-bottom:0;">${state.currentAnswered ? '' : askLabel}</div>
+  `;
+
+  const formOrNext = state.currentAnswered ? `
+    <div class="actions">
+      <button class="btn-next" id="nextBtn">คำถัดไป →</button>
+    </div>
+  ` : choicesHtml;
+
+  const trHint = isPy2Th ? `<div class="prompt-tr">อ่านว่า: ${escapeHtml(w.tr)}</div>` : '';
+
+  return `
+    ${renderBatchProgress()}
+    <div class="progress-row">
+      <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div class="progress-num">${doneCount}/${total}</div>
+    </div>
+    <div class="stats">
+      <div>ชุด ${wordSetIndex(w.n)+1} · คำที่ <b>${w.n}</b> จาก 149</div>
+      <div><span class="stat-ok">✓ ${state.correctCount}</span> &nbsp; <span class="stat-no">✗ ${state.wrongCount}</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-index">#${w.n}</div>
+      <div class="card-mode">${isPy2Th ? 'พินอิน → ไทย' : 'ไทย → พินอิน'}</div>
+      <div class="prompt-label">${promptLabel}</div>
+      <div class="prompt-text ${promptClass}">${escapeHtml(promptText)}</div>
+      ${trHint}
+
+      ${formOrNext}
+      ${feedbackHtml}
+    </div>
+    <div class="skip-link" id="quitBtn">■ หยุดพักและกลับหน้าตั้งค่า</div>
+  `;
+}
+
+function submitChoice(choice){
+  if(state.currentAnswered) return;
+  const w = currentWord();
+  const dir = currentDirection();
+  const isPy2Th = dir === 'py2th';
+  const correctAns = isPy2Th ? w.th : w.py;
+
+  const isCorrect = choice === correctAns;
+
+  state.currentAnswered = true;
+  state.lastCorrect = isCorrect;
+  state.selectedChoice = choice;
+
+  if(isCorrect){
+    state.correctCount++;
+  } else {
+    state.wrongCount++;
+    state.wrongList.push({n:w.n, py:w.py, th:w.th, tr:w.tr});
+  }
+  render();
+}
+
+function advance(){
+  state.currentAnswered = false;
+  if(state.cursor >= state.endIndex){
+    finishCurrentSet();
+  } else {
+    state.cursor++;
+    buildChoices();
+    saveProgress();
+    render();
+  }
+}
+
+/* ============ SEQUENCE (ORDER DRILL) SCREEN ============ */
+
+function setupSeqRound(){
+  const {start, end} = setRange(wordSetIndex(currentWord().n));
+  const words = VOCAB.slice(start, end+1);
+  state.seqPool = shuffle(words.map(w => ({n:w.n, py:w.py, th:w.th, tr:w.tr})));
+  state.seqSlots = new Array(words.length).fill(null);
+  state.seqChecked = false;
+  state.seqCorrectFlags = [];
+}
+
+function renderSeq(){
+  const {start, end} = setRange(wordSetIndex(currentWord().n));
+  const setIdx = wordSetIndex(currentWord().n);
+  const setLen = end - start + 1;
+  const showTh = state.mode === 'seq'; // sequence drill always shows both py+th+tr on chips, order = original vocab order
+
+  const poolHtml = state.seqPool.map((w, idx) => `
+    <div class="seq-chip" data-chip="${idx}">
+      ${escapeHtml(w.py)}
+      <span class="seq-tr">${escapeHtml(w.tr)} · ${escapeHtml(w.th)}</span>
+    </div>
+  `).join('');
+
+  const slotsHtml = state.seqSlots.map((slot, idx) => {
+    let cls = 'seq-slot';
+    let icon = '';
+    if(slot) cls += ' filled';
+    if(state.seqChecked && slot){
+      const ok = state.seqCorrectFlags[idx];
+      cls += ok ? ' correct' : ' wrong';
+      icon = ok ? '<span class="seq-check-icon correct">✓</span>' : '<span class="seq-check-icon wrong">✗</span>';
+    }
+    const content = slot ? `
+      <div class="seq-slot-content">
+        ${escapeHtml(slot.py)}
+        <span class="seq-tr">${escapeHtml(slot.tr)} · ${escapeHtml(slot.th)}</span>
+      </div>` : `<div class="seq-slot-content" style="color:var(--muted);font-weight:400;">แตะคำจากด้านบนเพื่อวางที่นี่</div>`;
+    return `<div class="${cls}" data-slot="${idx}">
+      <span class="seq-slot-num">${idx+1}</span>
+      ${content}
+      ${icon}
+    </div>`;
+  }).join('');
+
+  const allFilled = state.seqSlots.every(s => s !== null);
+  const total = end - start + 1;
+
+  let actionHtml = '';
+  if(!state.seqChecked){
+    actionHtml = `<div class="actions">
+      <button class="btn-idk" id="seqResetBtn">เริ่มใหม่</button>
+      <button class="btn-submit" id="seqCheckBtn" ${allFilled?'':'disabled style="opacity:.5;"'}>ตรวจคำตอบ</button>
+    </div>`;
+  } else {
+    const allCorrect = state.seqCorrectFlags.every(f => f);
+    actionHtml = `
+      <div class="feedback ${allCorrect?'correct':'wrong'}" style="text-align:center;">
+        <div class="feedback-title">${allCorrect ? '✓ เรียงถูกทั้งหมด!' : '✗ มีบางคำเรียงผิดตำแหน่ง ดูเครื่องหมาย ✗ ด้านบน'}</div>
+      </div>
+      <div class="actions">
+        ${allCorrect ? '' : '<button class="btn-idk" id="seqRetryBtn">ลองใหม่ชุดนี้</button>'}
+        <button class="btn-next" id="seqNextBtn">${allCorrect ? 'ไปต่อ →' : 'ดูเฉลย/ข้ามไปต่อ →'}</button>
+      </div>`;
+  }
+
+  return `
+    ${renderBatchProgress()}
+    <div class="stats">
+      <div>ชุด <b>${setIdx+1}</b> · คำที่ ${start+1}–${end+1}</div>
+      <div>${allFilled ? (state.seqChecked?'':'พร้อมตรวจคำตอบ') : `${state.seqSlots.filter(s=>s).length}/${total} วางแล้ว`}</div>
+    </div>
+    <div class="card" style="min-height:auto;padding:26px 20px;">
+      <div class="card-mode" style="position:static;margin-bottom:14px;align-self:flex-start;">ฝึกจำลำดับ</div>
+      <div class="seq-instructions">แตะคำศัพท์ด้านล่างตามลำดับที่คิดว่าถูกต้อง (ลำดับเดิมของชุดนี้) คำจะถูกวางลงในช่องถัดไปที่ว่างอยู่โดยอัตโนมัติ</div>
+
+      <div class="seq-pool">${poolHtml || '<span style="color:var(--muted);font-size:13px;">วางครบทุกคำแล้ว</span>'}</div>
+
+      <div class="seq-slots">${slotsHtml}</div>
+
+      ${actionHtml}
+    </div>
+    <div class="skip-link" id="quitBtn">■ หยุดพักและกลับหน้าตั้งค่า</div>
+  `;
+}
+
+function seqPlaceChip(chipIdx){
+  if(state.seqChecked) return;
+  const chip = state.seqPool[chipIdx];
+  if(!chip) return;
+  const emptySlot = state.seqSlots.findIndex(s => s === null);
+  if(emptySlot === -1) return;
+  state.seqSlots[emptySlot] = chip;
+  state.seqPool.splice(chipIdx, 1);
+  render();
+}
+
+function seqRemoveFromSlot(slotIdx){
+  if(state.seqChecked) return;
+  const slot = state.seqSlots[slotIdx];
+  if(!slot) return;
+  state.seqSlots[slotIdx] = null;
+  state.seqPool.push(slot);
+  render();
+}
+
+function seqCheck(){
+  const {start} = setRange(wordSetIndex(currentWord().n));
+  state.seqCorrectFlags = state.seqSlots.map((slot, idx) => {
+    if(!slot) return false;
+    const expectedN = start + idx + 1; // n is 1-based
+    return slot.n === expectedN;
+  });
+  state.seqChecked = true;
+  const allCorrect = state.seqCorrectFlags.every(f => f);
+  if(allCorrect){
+    state.correctCount++;
+  } else {
+    state.wrongCount++;
+    state.seqSlots.forEach((slot, idx) => {
+      if(slot && !state.seqCorrectFlags[idx]){
+        state.wrongList.push({n:slot.n, py:slot.py, th:slot.th, tr:slot.tr});
+      }
+    });
+  }
+  render();
+}
+
+function seqAdvance(){
+  finishCurrentSet();
+}
+
+/* ============ BATCH PROGRESS (multi-set sessions) ============ */
+
+function renderBatchProgress(){
+  if(state.selectedSets.length <= 1) return '';
+  return `<div class="batch-progress">
+    ${state.selectedSets.map((setIdx, i) => {
+      let cls = 'batch-dot';
+      if(i < state.batchPos) cls += ' finished';
+      else if(i === state.batchPos) cls += ' active';
+      return `<span class="${cls}">ชุด ${setIdx+1}</span>`;
+    }).join('')}
+  </div>`;
+}
+
+function finishCurrentSet(){
+  const finishedSetIdx = wordSetIndex(currentWord().n);
+  markSetCompleted(finishedSetIdx);
+
+  if(state.batchPos < state.selectedSets.length - 1){
+    state.batchPos++;
+    beginSet(state.selectedSets[state.batchPos]);
+  } else {
+    clearInProgress();
+    state.screen = 'done';
+    render();
+  }
+}
+
+/* ============ DONE SCREEN ============ */
+
+function renderDone(){
+  const total = state.wrongCount + state.correctCount;
+  const pctCorrect = total ? Math.round((state.correctCount/total)*100) : 0;
+  const reviewHtml = state.wrongList.length ? `
+    <div class="review-list">
+      ${state.wrongList.map(w => `
+        <div class="review-item">
+          <span class="rp">#${w.n} ${escapeHtml(w.py)} <span style="color:var(--muted);font-weight:500;">(${escapeHtml(w.tr)})</span></span>
+          <span class="rt">${escapeHtml(w.th)}</span>
+        </div>
+      `).join('')}
+    </div>
+  ` : `<div style="text-align:center;color:var(--muted);font-size:13px;margin-top:8px;">ไม่มีคำที่ตอบผิดเลย เก่งมาก!</div>`;
+
+  const setsLabel = state.selectedSets.map(i=>i+1).join(', ');
+
+  return `
+  <div class="card done-wrap">
+    <div class="done-seal">完</div>
+    <div class="done-title">จบชุดคำศัพท์แล้ว</div>
+    <div class="done-sub">ชุดที่ ${setsLabel} (คำ ${state.selectedSets.length ? setRange(state.selectedSets[0]).start+1 : ''}–${state.selectedSets.length ? setRange(state.selectedSets[state.selectedSets.length-1]).end+1 : ''})</div>
+    <div class="done-stats">
+      <div class="done-stat"><b class="stat-ok">${state.correctCount}</b><span>ตอบถูก</span></div>
+      <div class="done-stat"><b class="stat-no">${state.wrongCount}</b><span>ตอบผิด</span></div>
+      <div class="done-stat"><b>${pctCorrect}%</b><span>ความแม่นยำ</span></div>
+    </div>
+    ${state.wrongList.length ? '<div class="opt-label" style="text-align:left;">คำที่ควรทบทวน</div>' : ''}
+    ${reviewHtml}
+    <div class="footer-actions">
+      <button class="btn-idk" id="backSetupBtn" style="flex:1;">กลับหน้าตั้งค่า</button>
+      <button class="btn-submit" id="restartBtn" style="flex:1;">ทำซ้ำชุดนี้ทั้งหมด</button>
+    </div>
+  </div>
+  `;
+}
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* ============ EVENT HANDLERS ============ */
+
+function attachHandlers(){
+  if(state.screen === 'setup'){
+    document.querySelectorAll('.set-btn[data-set]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = parseInt(btn.dataset.set);
+        const pos = state.selectedSets.indexOf(idx);
+        if(pos === -1) state.selectedSets.push(idx);
+        else state.selectedSets.splice(pos, 1);
+        render();
+      });
+    });
+    document.querySelectorAll('.opt-btn[data-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.mode = btn.dataset.mode;
+        render();
+      });
+    });
+    const startBtn = document.getElementById('startBtn');
+    if(startBtn){
+      startBtn.addEventListener('click', () => {
+        if(state.selectedSets.length === 0) return;
+        startSession();
+      });
+    }
+    const resumeLink = document.getElementById('resumeLink');
+    if(resumeLink){
+      resumeLink.addEventListener('click', () => {
+        const saved = loadProgress();
+        if(saved && saved.inProgress){
+          const ip = saved.inProgress;
+          state.mode = ip.mode;
+          state.startIndex = ip.startIndex;
+          state.endIndex = ip.endIndex;
+          state.cursor = Math.min(ip.cursor, ip.endIndex);
+          state.selectedSets = ip.selectedSets || [wordSetIndex(state.cursor+1)];
+          state.batchPos = ip.batchPos || 0;
+          state.correctCount = 0;
+          state.wrongCount = 0;
+          state.wrongList = [];
+          state.currentAnswered = false;
+          if(state.mode === 'seq'){
+            setupSeqRound();
+            state.screen = 'seq';
+          } else {
+            buildChoices();
+            state.screen = 'quiz';
+          }
+          render();
+        }
+      });
+    }
+  } else if(state.screen === 'quiz'){
+    document.querySelectorAll('.choice-btn[data-choice]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = parseInt(btn.dataset.choice);
+        submitChoice(state.choices[idx]);
+      });
+    });
+    const nextBtn = document.getElementById('nextBtn');
+    if(nextBtn) nextBtn.addEventListener('click', advance);
+    document.getElementById('quitBtn').addEventListener('click', () => {
+      saveProgress();
+      state.screen = 'setup';
+      render();
+    });
+  } else if(state.screen === 'seq'){
+    document.querySelectorAll('.seq-chip[data-chip]').forEach(chip => {
+      chip.addEventListener('click', () => {
+        seqPlaceChip(parseInt(chip.dataset.chip));
+      });
+    });
+    document.querySelectorAll('.seq-slot.filled[data-slot]').forEach(slot => {
+      slot.addEventListener('click', () => {
+        if(!state.seqChecked) seqRemoveFromSlot(parseInt(slot.dataset.slot));
+      });
+    });
+    const checkBtn = document.getElementById('seqCheckBtn');
+    if(checkBtn) checkBtn.addEventListener('click', seqCheck);
+    const resetBtn = document.getElementById('seqResetBtn');
+    if(resetBtn) resetBtn.addEventListener('click', () => { setupSeqRound(); render(); });
+    const retryBtn = document.getElementById('seqRetryBtn');
+    if(retryBtn) retryBtn.addEventListener('click', () => { setupSeqRound(); render(); });
+    const seqNextBtn = document.getElementById('seqNextBtn');
+    if(seqNextBtn) seqNextBtn.addEventListener('click', seqAdvance);
+    document.getElementById('quitBtn').addEventListener('click', () => {
+      saveProgress();
+      state.screen = 'setup';
+      render();
+    });
+  } else if(state.screen === 'done'){
+    document.getElementById('backSetupBtn').addEventListener('click', () => {
+      state.selectedSets = [];
+      state.screen = 'setup';
+      render();
+    });
+    document.getElementById('restartBtn').addEventListener('click', () => {
+      state.batchPos = 0;
+      beginSet(state.selectedSets[0]);
+    });
+  }
+}
+
+render();
+
+</script>
+</body>
+</html>
